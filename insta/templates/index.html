@@ -1,0 +1,133 @@
+{% comment %} <!DOCTYPE html>
+<html>
+<head>
+  <title>Face Shape Detector</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+  <h2>Face Shape Detector for Women</h2>
+
+  <video id="video" width="400" autoplay></video>
+  <button onclick="capture()">Capture</button>
+
+  <form id="uploadForm" method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="file" id="photo" name="photo" hidden>
+    <input type="submit" value="Predict">
+  </form>
+
+  {% if face_shape %}
+    <h3>Detected Face Shape: {{ face_shape }}</h3>
+    <p>Recommended Hairstyles: {{ suggestion }}</p>
+  {% endif %}
+
+  <script>
+    const video = document.getElementById('video');
+    navigator.mediaDevices.getUserMedia({ video: true }).then(stream => {
+      video.srcObject = stream;
+    });
+
+    function capture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      canvas.toBlob(blob => {
+        const fileInput = document.getElementById('photo');
+        const file = new File([blob], "capture.jpg", { type: "image/jpeg" });
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        fileInput.files = dt.files;
+      }, 'image/jpeg');
+    }
+  </script>
+</body>
+</html> {% endcomment %}
+
+
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Face Shape Detector</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    function capture() {
+      const canvas = document.createElement('canvas');
+      const video = document.getElementById('video');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      canvas.toBlob(blob => {
+        const fileInput = document.getElementById('photo');
+        const file = new File([blob], "capture.jpg", { type: "image/jpeg" });
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        fileInput.files = dt.files;
+        document.getElementById('uploadForm').submit();
+        document.getElementById('loader').classList.remove('hidden');
+      }, 'image/jpeg');
+    }
+
+    navigator.mediaDevices.getUserMedia({ video: true }).then(stream => {
+      document.getElementById('video').srcObject = stream;
+    });
+  </script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+  <div class="max-w-4xl mx-auto p-6">
+    <h1 class="text-3xl font-bold text-center mb-6">👩‍🦰 Face Shape Detector & Hairstyle Recommender for females </h1>
+
+    <!-- Webcam Section -->
+    <div class="flex flex-col md:flex-row gap-4 justify-center items-center mb-6">
+      <video id="video" autoplay class="w-full md:w-1/2 rounded-lg shadow-md border border-gray-300"></video>
+      <button onclick="capture()" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">
+        Capture Photo & Predict
+      </button>
+    </div>
+
+    <!-- Hidden Upload Form -->
+    <form id="uploadForm" method="POST" enctype="multipart/form-data" class="hidden">
+      {% csrf_token %}
+      <input type="file" id="photo" name="photo" hidden>
+    </form>
+
+    <!-- Loader -->
+    <div id="loader" class="hidden text-center mt-6">
+      <div class="text-lg font-semibold text-blue-600">Analyzing face shape...</div>
+      <svg class="animate-spin h-8 w-8 text-blue-600 mx-auto mt-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+      </svg>
+    </div>
+
+    <!-- Result Card -->
+    {% if face_shape %}
+      <div class="bg-white rounded-xl shadow p-6 mt-6">
+        <h2 class="text-2xl font-semibold text-green-600">✅ Face Shape: {{ face_shape }}</h2>
+        <p class="mt-2 text-gray-700">💡 Recommended Hairstyles: <span class="font-medium">{{ suggestion }}</span></p>
+
+        {% if image_urls %}
+          <div class="flex flex-wrap gap-4 mt-4">
+            {% for img in image_urls %}
+              <img src="{% static img %}" alt="style" class="w-48 rounded-lg shadow">
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <form method="GET" action="/">
+          <button class="mt-6 px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded">
+            🔁 Try Again
+          </button>
+        </form>
+        <div class="text-center mt-8">
+          <a href="/dashboard/" class="text-blue-600 underline hover:text-blue-800">View Analytics Dashboard</a>
+        </div>
+        
+      </div>
+    {% endif %}
+  </div>
+
+</body>
+</html>

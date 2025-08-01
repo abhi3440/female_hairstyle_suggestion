@@ -1,0 +1,182 @@
+{% comment %} {% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Analytics Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-100 p-6">
+  <div class="max-w-5xl mx-auto">
+    <h1 class="text-3xl font-bold text-center mb-6">📊 Face Shape Analytics Dashboard</h1>
+
+    <!-- Pie Chart -->
+    <div class="bg-white p-6 rounded shadow mb-6">
+      <h2 class="text-xl font-semibold mb-4">Face Shape Distribution</h2>
+      <canvas id="pieChart"></canvas>
+    </div>
+
+    <!-- Weekly Trend -->
+    <div class="bg-white p-6 rounded shadow mb-6">
+      <h2 class="text-xl font-semibold mb-4">Predictions in Last 7 Days</h2>
+      <canvas id="barChart"></canvas>
+    </div>
+
+    <!-- Recent Table -->
+    <div class="bg-white p-6 rounded shadow">
+      <h2 class="text-xl font-semibold mb-4">Recent Predictions</h2>
+      <table class="w-full table-auto text-left border">
+        <thead>
+          <tr class="bg-gray-200">
+            <th class="p-2">Timestamp</th>
+            <th class="p-2">Face Shape</th>
+            <th class="p-2">User IP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in recent_predictions %}
+            <tr class="border-t">
+              <td class="p-2">{{ row.timestamp|date:"Y-m-d H:i" }}</td>
+              <td class="p-2 capitalize">{{ row.face_shape }}</td>
+              <td class="p-2">{{ row.user_ip }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Chart JS Logic -->
+  <script>
+    const labels = {{ labels|safe }};
+    const data = {{ data|safe }};
+
+    new Chart(document.getElementById('pieChart'), {
+      type: 'pie',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Face Shape Count',
+          data: data,
+          backgroundColor: ['#f87171','#60a5fa','#34d399','#fbbf24','#a78bfa','#fb7185','#38bdf8']
+        }]
+      }
+    });
+
+    const barLabels = {{ bar_labels|safe }};
+const barData = {{ bar_data|safe }};
+
+    new Chart(document.getElementById('barChart'), {
+      type: 'bar',
+      data: {
+        labels: barLabels,
+        datasets: [{
+          label: 'Predictions Per Day',
+          data: barData,
+          backgroundColor: '#3b82f6'
+        }]
+      }
+    });
+    
+  </script>
+</body>
+</html> {% endcomment %}
+
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Analytics Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @media print {
+      button, .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-100 p-6">
+  <div class="max-w-5xl mx-auto">
+
+    <div class="flex justify-between items-center mb-4">
+      <h1 class="text-3xl font-bold text-center">📊 Face Shape Analytics Dashboard</h1>
+      <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+        🖨️ Print Dashboard
+      </button>
+    </div>
+
+    <!-- Pie Chart -->
+    <div class="bg-white p-6 rounded shadow mb-6">
+      <h2 class="text-xl font-semibold mb-4">Face Shape Distribution</h2>
+      <canvas id="pieChart"></canvas>
+    </div>
+
+    <!-- Weekly Bar Chart -->
+    <div class="bg-white p-6 rounded shadow mb-6">
+      <h2 class="text-xl font-semibold mb-4">Predictions in Last 7 Days</h2>
+      <canvas id="barChart"></canvas>
+    </div>
+
+    <!-- Recent Predictions Table -->
+    <div class="bg-white p-6 rounded shadow">
+      <h2 class="text-xl font-semibold mb-4">Recent Predictions</h2>
+      <table class="w-full table-auto text-left border">
+        <thead>
+          <tr class="bg-gray-200">
+            <th class="p-2">Timestamp</th>
+            <th class="p-2">Face Shape</th>
+            <th class="p-2">User IP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in recent_predictions %}
+            <tr class="border-t">
+              <td class="p-2">{{ row.timestamp|date:"Y-m-d H:i" }}</td>
+              <td class="p-2 capitalize">{{ row.face_shape }}</td>
+              <td class="p-2">{{ row.user_ip }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="p-4 text-center text-gray-500">No predictions yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- Chart JS Script -->
+  <script>
+    const labels = {{ labels|safe }};
+    const data = {{ data|safe }};
+    const barLabels = {{ bar_labels|safe }};
+    const barData = {{ bar_data|safe }};
+
+    // Pie Chart
+    new Chart(document.getElementById('pieChart'), {
+      type: 'pie',
+      data: {
+        labels: labels,
+        datasets: [{
+          data: data,
+          backgroundColor: ['#f87171','#60a5fa','#34d399','#fbbf24','#a78bfa','#fb7185','#38bdf8']
+        }]
+      }
+    });
+
+    // Bar Chart
+    new Chart(document.getElementById('barChart'), {
+      type: 'bar',
+      data: {
+        labels: barLabels,
+        datasets: [{
+          label: 'Predictions Per Day',
+          data: barData,
+          backgroundColor: '#3b82f6'
+        }]
+      }
+    });
+  </script>
+</body>
+</html>
